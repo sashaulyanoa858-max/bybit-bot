@@ -4,7 +4,7 @@ from datetime import datetime
 import ccxt
 import pandas as pd
 import numpy as np
-from scipy.signal._peak_finding import argrelextrema
+from scipy.signal import argrelextrema
 from aiogram import Bot
 from ta.momentum import RSIIndicator
 
