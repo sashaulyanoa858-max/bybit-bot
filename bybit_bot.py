@@ -4,7 +4,7 @@ from datetime import datetime
 import ccxt
 import pandas as pd
 import numpy as np
-from scipy.signal import argrelextrema
+from scipy.signal._peak_finding import argrelextrema
 from aiogram import Bot
 from ta.momentum import RSIIndicator
 
@@ -168,14 +168,24 @@ async def main():
         await bot.send_message(chat_id=USER_CHAT_ID, text="🚀 Бот-сканер Bybit успешно запущен на сервере Render!")
     except Exception as e:
         print(f"Ошибка Telegram: {e}")
+    
+    # Создаем фиктивный сервер, чтобы Render не блокировал работу на тарифе Free
+    try:
+        server = await asyncio.start_server(lambda r, w: None, '0.0.0.0', 10000)
+        asyncio.create_task(server.serve_forever())
+    except Exception:
+        pass
+
     while True:
         await scan_market()
         print(f"[{datetime.now().strftime('%H:%M:%S')}] Сканирование завершено. Ждем 15 минут...")
         await asyncio.sleep(900)
 
 if __name__ == '__main__':
+    logging.basicConfig(level=logging.INFO)
     try:
         asyncio.run(main())
-    except RuntimeError:
-        loop = asyncio.get_event_loop()
-        loop.create_task(main())
+    except (KeyboardInterrupt, SystemExit):
+        logging.info("Бот остановлен")
+
+
